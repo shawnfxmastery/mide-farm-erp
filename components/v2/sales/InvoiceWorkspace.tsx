@@ -144,14 +144,17 @@ export default function InvoiceWorkspace({ saleId }: { saleId: number }) {
       </section>
 
       <style jsx global>{`
-        @page { size: A4 portrait; margin: 8mm; }
+        @page { size: A4 portrait; margin: 6mm; }
         @media print {
           html, body { width: 210mm; height: 297mm; background: #fff !important; }
           body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
           .print\\:hidden { display: none !important; }
+          main > header { display: none !important; }
+          main { width: auto !important; max-width: none !important; min-height: 0 !important; padding: 0 !important; }
+          main > div { width: 100% !important; max-width: none !important; }
           #invoice-print {
-            width: 194mm !important;
-            max-width: 194mm !important;
+            width: 198mm !important;
+            max-width: 198mm !important;
             min-height: 0 !important;
             border: 0 !important;
             box-shadow: none !important;
