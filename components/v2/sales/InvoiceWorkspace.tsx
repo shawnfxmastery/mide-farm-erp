@@ -155,13 +155,23 @@ export default function InvoiceWorkspace({ saleId }: { saleId: number }) {
           #invoice-print {
             width: 198mm !important;
             max-width: 198mm !important;
-            min-height: 0 !important;
+            min-height: 285mm !important;
             border: 0 !important;
             box-shadow: none !important;
             padding: 0 !important;
             font-size: 10pt !important;
+            display: flex !important;
+            flex-direction: column !important;
           }
-          #invoice-print header { padding-bottom: 4mm !important; }
+          #invoice-print header {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            align-items: start !important;
+            padding-bottom: 4mm !important;
+          }
+          #invoice-print header > div:last-child { grid-column: 2 !important; grid-row: 1 !important; text-align: right !important; }
+          #invoice-print > section { width: 100% !important; max-width: none !important; }
+          #invoice-print footer { margin-top: auto !important; padding-top: 5mm !important; }
           #invoice-print section,
           #invoice-print header,
           #invoice-print footer,
