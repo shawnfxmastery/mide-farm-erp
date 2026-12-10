@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   X,
@@ -159,29 +160,37 @@ export default function SideDrawer({
     >
       {/* Premium Header */}
 
-      <div className="border-b border-slate-200 bg-gradient-to-br from-green-700 via-green-600 to-green-500 p-6 text-white">
+      <div className="relative overflow-hidden border-b border-emerald-900/10 bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-600 p-6 text-white">
+        <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-lime-300/20 blur-2xl" />
 
-        <div className="flex items-start justify-between">
+        <div className="relative flex items-start justify-between">
 
           <div className="flex items-center gap-4">
 
-            <div className="flex h-14 w-14 items-center justify-center rounded-md bg-white text-2xl shadow-sm">
-              🐔
+            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-white/30">
+              <Image
+                src="/logo.png"
+                alt="Mide's Farm & Poultry"
+                width={64}
+                height={64}
+                className="h-full w-full rounded-xl object-contain"
+                priority
+              />
             </div>
 
             <div>
 
-              <h2 className="text-2xl font-bold">
-                Mide Farm ERP
+              <h2 className="text-2xl font-bold tracking-tight">
+                Mide&apos;s Farm ERP
               </h2>
 
-              <p className="mt-1 text-green-100">
-                Poultry Management
+              <p className="mt-1 text-sm text-emerald-100">
+                Farm operations workspace
               </p>
 
-              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/15">
                 <ShieldCheck size={14} />
-                Version 2.0
+                Version 2.1
               </div>
 
             </div>
@@ -190,7 +199,7 @@ export default function SideDrawer({
 
           <button
             onClick={onClose}
-            className="rounded-md bg-white/10 p-2 transition hover:bg-white/20"
+            className="rounded-xl bg-white/10 p-2 transition hover:bg-white/20"
           >
             <X size={22} />
           </button>
@@ -202,6 +211,10 @@ export default function SideDrawer({
       {/* Navigation */}
 
       <nav className="flex-1 overflow-y-auto px-4 py-6">
+        <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Farm workspace</p>
+          <p className="mt-1 text-sm leading-5 text-slate-600">Production, sales, invoices, inventory and finance in one secure place.</p>
+        </div>
 
         {renderSection("Operations", operations)}
 
