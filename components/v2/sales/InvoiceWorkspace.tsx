@@ -93,6 +93,7 @@ export default function InvoiceWorkspace({ saleId }: { saleId: number }) {
               <h2 className="text-xl font-extrabold tracking-tight text-emerald-950">MIDE&apos;S FARM &amp; POULTRY</h2>
               <p className="mt-2 max-w-sm text-xs leading-5 text-slate-600">At Ogbe / Onidundu Road, Ogbe Odujoko Village, Kobape, Obafemi, Owode, Ogun State, Nigeria</p>
               <p className="mt-1 text-xs font-semibold text-emerald-800">contactus@midesfarm.com</p>
+              <p className="mt-1 text-xs font-semibold text-emerald-800">+234 911 888 1885</p>
             </div>
           </div>
           <div className="text-left sm:text-right">
@@ -125,6 +126,15 @@ export default function InvoiceWorkspace({ saleId }: { saleId: number }) {
         </div>
 
         {sale.notes && <p className="mt-8 border-t border-slate-100 pt-5 text-sm text-slate-600"><span className="font-semibold text-slate-800">Note: </span>{sale.notes}</p>}
+        <section className="mt-8 max-w-md overflow-hidden rounded-xl border border-emerald-900/15">
+          <h3 className="bg-emerald-800 px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white">Payment details</h3>
+          <div className="space-y-1 bg-emerald-50 px-5 py-4 text-sm text-slate-700">
+            <p><span className="font-semibold text-slate-900">Bank:</span> Moniepoint MFB</p>
+            <p><span className="font-semibold text-slate-900">Account name:</span> Mides Farm &amp; Poultry Limited - Midesfarm</p>
+            <p><span className="font-semibold text-slate-900">Account number:</span> 6810305091</p>
+            <p className="pt-2 text-xs text-slate-500">Please quote {invoiceNumber} as your payment reference.</p>
+          </div>
+        </section>
         <footer className="mt-12 border-t border-slate-200 pt-6 text-center"><p className="text-xl font-serif italic text-emerald-800">Thank you for your patronage.</p><p className="mt-2 text-xs text-slate-500">This invoice is not proof of payment. Please quote {invoiceNumber} when making payment.</p></footer>
       </section>
 
