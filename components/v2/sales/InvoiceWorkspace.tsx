@@ -143,7 +143,43 @@ export default function InvoiceWorkspace({ saleId }: { saleId: number }) {
         <div className="mt-5 flex flex-col gap-3 sm:flex-row"><label className="flex-1"><span className="mb-2 block text-sm font-semibold text-slate-700">Total amount received (₦)</span><input type="number" min="0" max={values.total} value={payment} onChange={(event) => setPayment(event.target.value)} className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100" /></label><div className="flex items-end gap-3"><button disabled={saving} onClick={() => savePayment()} className="rounded-xl border border-emerald-200 px-5 py-3 font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">Save payment</button><button disabled={saving || isPaid} onClick={() => savePayment(true)} className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Mark fully paid</button></div></div>
       </section>
 
-      <style jsx global>{`@media print { body { background: white !important; } .print\\:hidden { display: none !important; } #invoice-print { border: 0 !important; box-shadow: none !important; padding: 0 !important; } }`}</style>
+      <style jsx global>{`
+        @page { size: A4 portrait; margin: 8mm; }
+        @media print {
+          html, body { width: 210mm; height: 297mm; background: #fff !important; }
+          body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          .print\\:hidden { display: none !important; }
+          #invoice-print {
+            width: 194mm !important;
+            max-width: 194mm !important;
+            min-height: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            font-size: 10pt !important;
+          }
+          #invoice-print header { padding-bottom: 4mm !important; }
+          #invoice-print section,
+          #invoice-print header,
+          #invoice-print footer,
+          #invoice-print table,
+          #invoice-print .mt-7,
+          #invoice-print .mt-8,
+          #invoice-print .mt-12 {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          #invoice-print .mt-7 { margin-top: 4mm !important; }
+          #invoice-print .mt-8 { margin-top: 4mm !important; }
+          #invoice-print .mt-12 { margin-top: 6mm !important; }
+          #invoice-print .p-6 { padding: 4mm !important; }
+          #invoice-print .p-5 { padding: 3mm !important; }
+          #invoice-print .py-5 { padding-top: 3mm !important; padding-bottom: 3mm !important; }
+          #invoice-print .py-4 { padding-top: 2.5mm !important; padding-bottom: 2.5mm !important; }
+          #invoice-print .py-3 { padding-top: 2mm !important; padding-bottom: 2mm !important; }
+          #invoice-print img { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+      `}</style>
     </div>
   );
 }
