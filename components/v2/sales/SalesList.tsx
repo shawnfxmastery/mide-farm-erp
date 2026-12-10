@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pencil, Trash2 } from "lucide-react";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/lib/supabase";
@@ -200,6 +200,9 @@ export default function SalesList() {
         </div>
 
         <div className="mt-6 flex justify-end gap-6 border-t pt-4">
+          <Link href={`/dashboard-v2/sales/${sale.id}/invoice`} aria-label="Open invoice">
+            <FileText size={18} className="text-emerald-700 hover:text-emerald-900" />
+          </Link>
           <Link
             href={`/dashboard-v2/sales/edit/${sale.id}`}
           >
@@ -281,6 +284,13 @@ export default function SalesList() {
 
     <td className="whitespace-nowrap px-6 py-4">
   <div className="flex justify-end gap-2">
+    <Link
+      href={`/dashboard-v2/sales/${sale.id}/invoice`}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
+    >
+      <FileText size={15} />
+      Invoice
+    </Link>
     <Link
       href={`/dashboard-v2/sales/edit/${sale.id}`}
       className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
