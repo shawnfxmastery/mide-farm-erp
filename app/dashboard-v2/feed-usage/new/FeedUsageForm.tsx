@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { FEED_TYPES } from "@/lib/feedTypes";
 
 export default function FeedUsageForm() {
   const router = useRouter();
@@ -68,16 +69,20 @@ export default function FeedUsageForm() {
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-semibold text-slate-700">
+        <label htmlFor="feed-type" className="mb-2 block text-sm font-semibold text-slate-700">
           Feed Type
         </label>
 
-        <input
+        <select
+          id="feed-type"
           value={feedType}
           onChange={(e) => setFeedType(e.target.value)}
-          placeholder="e.g. Growers Mash"
+          required
           className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-        />
+        >
+          <option value="">Select feed type</option>
+          {FEED_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+        </select>
       </div>
 
       <div>

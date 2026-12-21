@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { FEED_TYPES } from "@/lib/feedTypes";
 
 export default function FeedUsageEditForm() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function FeedUsageEditForm() {
     }
 
     setUsageDate(data.usage_date);
-    setFeedType(data.feed_type);
+    setFeedType(data.feed_type ?? "");
     setBirdsFed(String(data.birds_fed));
     setBagsUsed(String(data.bags_used));
     setNotes(data.notes ?? "");
@@ -99,12 +100,17 @@ return (
       className="w-full rounded-xl border p-3"
     />
 
-    <input
+    <label htmlFor="feed-type" className="block text-sm font-semibold text-slate-700">Feed Type</label>
+    <select
+      id="feed-type"
       value={feedType}
       onChange={(e) => setFeedType(e.target.value)}
-      placeholder="Feed Type"
       className="w-full rounded-xl border p-3"
-    />
+    >
+      <option value="">Select feed type</option>
+      {feedType && !FEED_TYPES.some((type) => type === feedType) && <option value={feedType}>{feedType}</option>}
+      {FEED_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+    </select>
 
     <input
       type="number"
