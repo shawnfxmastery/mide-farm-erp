@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { getTodayNigeria } from "@/lib/date";
 import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
+import MedicationSchedule from "@/components/v2/medication/MedicationSchedule";
+import EmailAlertStatus from "@/components/v2/medication/EmailAlertStatus";
 
 type Medication = { id: number; date: string; medication_name: string; purpose: string; dosage: string | null; quantity: string | null; cost: number | null; notes: string | null };
 
@@ -41,6 +43,8 @@ export default function MedicationPage() {
   }
   return <div className="mx-auto max-w-5xl space-y-6">
     <FarmPageHeader title="Medication" description="Record treatments, vaccines, and other medication given to your flock." icon={<Syringe size={22} />} />
+    <EmailAlertStatus />
+    <MedicationSchedule />
     <form onSubmit={save} className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 md:grid-cols-2">
       <Field label="Treatment Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="field" /></Field>
       <Field label="Medication Name *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Antibiotic" className="field" /></Field>

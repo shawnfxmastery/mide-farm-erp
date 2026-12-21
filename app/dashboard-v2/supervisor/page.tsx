@@ -7,6 +7,7 @@ import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
 import { getTodayNigeria } from "@/lib/date";
 import { FEED_TYPES } from "@/lib/feedTypes";
 import { supabase } from "@/lib/supabase";
+import MedicationSchedule from "@/components/v2/medication/MedicationSchedule";
 
 type Kind = "production" | "feed" | "medication";
 const inputClass = "mt-1 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
@@ -57,6 +58,7 @@ export default function SupervisorPage() {
       <Field label="Bags used"><input name="bags_used" type="number" min="0.5" step="0.5" required placeholder="e.g. 8.5" className={inputClass} /></Field>
       <Field label="Notes"><textarea name="notes" className={inputClass} rows={2} /></Field>
     </Form>
+    <MedicationSchedule />
     <Form title="Record medication" icon={<Syringe className="text-emerald-700" />} kind="medication" saving={saving} submit={submit}>
       <Field label="Date"><input name="date" type="date" defaultValue={getTodayNigeria()} required className={inputClass} /></Field>
       <Field label="Medication name"><input name="medication_name" required className={inputClass} /></Field>
