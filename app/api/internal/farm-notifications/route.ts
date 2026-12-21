@@ -39,7 +39,7 @@ function content(item: Notification) {
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.FARM_ALERT_CRON_SECRET ?? "";
+  const secret = (process.env.FARM_ALERT_CRON_SECRET ?? "").trim();
   if (!authorised(request.headers.get("authorization"), secret)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const smtpUser = process.env.FARM_SMTP_USER;
   const smtpPassword = process.env.FARM_SMTP_PASSWORD;
