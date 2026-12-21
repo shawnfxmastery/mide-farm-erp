@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, UserPlus } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 export default function AddUserDialog() {
   const [open, setOpen] = useState(false);
@@ -22,10 +23,14 @@ export default function AddUserDialog() {
   try {
     setLoading(true);
 
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { alert("Please sign in again."); return; }
+
     const res = await fetch("/api/users/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify({
         full_name: fullName,
@@ -158,10 +163,6 @@ export default function AddUserDialog() {
               onChange={(e) => setRole(e.target.value)}
               className="w-full rounded-xl border p-3 outline-none focus:border-green-600"
             >
-              <option value="admin">
-                Administrator
-              </option>
-
               <option value="supervisor">
                 Supervisor
               </option>
