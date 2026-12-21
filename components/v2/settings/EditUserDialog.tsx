@@ -187,6 +187,7 @@ export default function EditUserDialog({
 
                 <select
                   value={role}
+                  disabled={user.role === "admin"}
                   onChange={(e) =>
                     setRole(
                       e.target.value as
@@ -197,9 +198,9 @@ export default function EditUserDialog({
                   }
                   className="w-full rounded-xl border p-3"
                 >
-                  <option value="admin">
+                  {user.role === "admin" && <option value="admin">
                     Administrator
-                  </option>
+                  </option>}
 
                   <option value="supervisor">
                     Supervisor

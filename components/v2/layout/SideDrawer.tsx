@@ -41,6 +41,8 @@ export default function SideDrawer({
     ].includes(item.name)
   );
 
+  const isSupervisorPage = pathname === "/dashboard-v2/supervisor";
+
   const management = navigation.filter((item) =>
   [
     "Expenses",
@@ -217,11 +219,13 @@ export default function SideDrawer({
           <p className="mt-1 text-sm leading-5 text-slate-600">Production, sales, invoices, inventory and finance in one secure place.</p>
         </div>
 
+        {isSupervisorPage ? <p className="px-3 text-sm text-slate-600">Use the supervisor page to record production, feed usage and medication.</p> : <>
         {renderSection("Operations", operations)}
 
         {renderSection("Management", management)}
 
         {renderSection("System", system)}
+        </>}
 
       </nav>
 
@@ -238,11 +242,11 @@ export default function SideDrawer({
           <div>
 
             <h3 className="font-bold text-slate-900">
-              Shawn
+              {isSupervisorPage ? "Supervisor" : "Shawn"}
             </h3>
 
             <p className="text-sm text-slate-500">
-              Administrator
+              {isSupervisorPage ? "Supervisor access" : "Administrator"}
             </p>
 
           </div>

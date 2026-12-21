@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 export default function AuthGuard({
@@ -10,7 +10,8 @@ export default function AuthGuard({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const pathname = usePathname();
+  const [authorizedPath, setAuthorizedPath] = useState("");
 
   useEffect(() => {
     async function checkUser() {
@@ -23,13 +24,20 @@ export default function AuthGuard({
         return;
       }
 
-      setLoading(false);
+      const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+      if (error || !profile) { await supabase.auth.signOut(); router.replace("/login"); return; }
+      if (profile.role === "supervisor" && pathname !== "/dashboard-v2/supervisor") {
+        router.replace("/dashboard-v2/supervisor");
+        return;
+      }
+
+      setAuthorizedPath(pathname);
     }
 
     checkUser();
-  }, [router]);
+  }, [router, pathname]);
 
-  if (loading) {
+  if (authorizedPath !== pathname) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">

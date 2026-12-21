@@ -60,9 +60,7 @@ export default function LoginPage() {
         return;
       }
 
-      console.log("Logged in as:", profile.role);
-
-      router.push("/dashboard-v2");
+      router.push(profile.role === "supervisor" ? "/dashboard-v2/supervisor" : "/dashboard-v2");
       router.refresh();
     } catch (err) {
       console.error(err);
