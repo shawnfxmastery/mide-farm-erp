@@ -22,10 +22,7 @@ export default function MonthlySalesChart() {
   const [data, setData] = useState<Data[]>([]);
 
   useEffect(() => {
-    loadChart();
-  }, []);
-
-  async function loadChart() {
+    async function loadChart() {
     const { data: sales } = await supabase
       .from("egg_sales")
       .select("date,total_amount");
@@ -33,12 +30,8 @@ export default function MonthlySalesChart() {
     const map = new Map<string, number>();
 
     sales?.forEach((sale) => {
-      const month = new Date(sale.date).toLocaleString(
-        "en-US",
-        {
-          month: "short",
-        }
-      );
+      if (!sale.date) return;
+      const month = String(sale.date).slice(0, 7);
 
       map.set(
         month,
@@ -48,14 +41,16 @@ export default function MonthlySalesChart() {
     });
 
     setData(
-      Array.from(map.entries()).map(
+      Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b)).map(
         ([month, sales]) => ({
-          month,
+          month: new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }),
           sales,
         })
       )
     );
-  }
+    }
+    void loadChart();
+  }, []);
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -70,9 +65,9 @@ export default function MonthlySalesChart() {
 
             <XAxis dataKey="month" />
 
-            <YAxis />
+            <YAxis width={64} tickFormatter={(value) => `₦${(value / 1000000).toLocaleString()}m`} />
 
-            <Tooltip />
+            <Tooltip formatter={(value) => `₦${Number(value).toLocaleString()}`} />
 
             <Bar
               dataKey="sales"

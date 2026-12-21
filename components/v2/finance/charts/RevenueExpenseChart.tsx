@@ -24,10 +24,7 @@ export default function RevenueExpenseChart() {
   const [data, setData] = useState<ChartData[]>([]);
 
   useEffect(() => {
-    loadChart();
-  }, []);
-
-  async function loadChart() {
+    async function loadChart() {
     const { data: sales } = await supabase
       .from("egg_sales")
       .select("date,total_amount");
@@ -83,7 +80,9 @@ export default function RevenueExpenseChart() {
       }));
 
     setData(chart);
-  }
+    }
+    void loadChart();
+  }, []);
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -96,11 +95,11 @@ export default function RevenueExpenseChart() {
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="4 4" />
 
-            <XAxis dataKey="day" />
+            <XAxis dataKey="day" tickFormatter={(value) => new Date(`${value}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} minTickGap={28} />
 
-            <YAxis />
+            <YAxis width={64} tickFormatter={(value) => `₦${(value / 1000000).toLocaleString()}m`} />
 
-            <Tooltip />
+            <Tooltip formatter={(value) => `₦${Number(value).toLocaleString()}`} />
 
             <Legend />
 

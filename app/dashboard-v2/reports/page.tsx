@@ -17,6 +17,7 @@ import {
 
 import { getReportStats } from "@/lib/services/reports";
 import { downloadFarmReportPdf } from "@/lib/services/reportPdf";
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
 
 type ReportStats = {
   totalRevenue: number;
@@ -44,9 +45,6 @@ export default function ReportsPage() {
   });
 
   useEffect(() => {
-  loadReports();
-}, [period, dateRange]);
-
 async function loadReports() {
   try {
     const data = await getReportStats(period, dateRange);
@@ -55,6 +53,8 @@ async function loadReports() {
     console.error("Failed to load reports:", error);
   }
 }
+  void loadReports();
+}, [period, dateRange]);
 
   const periodLabel =
     period === "today"
@@ -141,38 +141,20 @@ async function loadReports() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="rounded-3xl bg-gradient-to-r from-green-600 to-emerald-500 p-6 text-white shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20">
-            <BarChart3 size={34} />
-          </div>
-
-          <div>
-            <h1 className="text-3xl font-bold">
-              Reports & Analytics
-            </h1>
-
-            <p className="mt-1 text-green-100">
-              Monitor your farm performance with real-time business insights.
-            </p>
-          </div>
-          </div>
-
+      <FarmPageHeader title="Reports & Analytics" description="Monitor your farm performance for the period you choose." icon={<BarChart3 size={22} />} actions={
           <button
             type="button"
             onClick={exportPdf}
             disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold text-green-700 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
             <Download size={18} />
             {exporting ? "Preparing..." : "Export PDF"}
           </button>
-        </div>
-      </section>
+      } />
 
       {/* Filters */}
-      <section className="rounded-2xl bg-white p-4 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-3 overflow-x-auto">
           <Calendar className="text-slate-500" size={20} />
 
@@ -221,14 +203,14 @@ async function loadReports() {
       </section>
 
       {/* KPI Cards */}
-      <section className="grid grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {kpis.map((card) => {
           const Icon = card.icon;
 
           return (
             <div
               key={card.title}
-              className="rounded-3xl bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <div
                 className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${card.color}`}
