@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
@@ -11,8 +11,13 @@ const recipient = "contactus@midesfarm.com";
 
 function authorised(header: string | null, secret: string): boolean {
   if (!header?.startsWith("Bearer ") || secret.length < 32) return false;
-  const supplied = Buffer.from(header.slice(7));
-  const expected = Buffer.from(secret);
+  const token = header.slice(7);
+  const match = /^(\d{8,12})\.([a-f0-9]{64})$/.exec(token);
+  if (!match) return false;
+  const minute = Number(match[1]);
+  if (Math.abs(Math.floor(Date.now() / 60000) - minute) > 1) return false;
+  const supplied = Buffer.from(match[2], "hex");
+  const expected = createHmac("sha256", secret).update(`mide-farm-alerts:${match[1]}`).digest();
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
