@@ -11,6 +11,7 @@ import {
   Truck,
   Syringe,
   Settings,
+  Building2,
 } from "lucide-react";
 
 export type UserRole =
@@ -78,6 +79,13 @@ export const navigation: NavigationItem[] = [
     name: "Finance",
     href: "/dashboard-v2/finance",
     icon: DollarSign,
+    roles: ["admin", "supervisor"],
+  },
+
+  {
+    name: "Capital Expenditure",
+    href: "/dashboard-v2/capital-expenditure",
+    icon: Building2,
     roles: ["admin", "supervisor"],
   },
 

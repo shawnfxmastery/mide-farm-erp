@@ -45,6 +45,7 @@ export default function SideDrawer({
   [
     "Expenses",
     "Finance",
+    "Capital Expenditure",
     "Reports",
     "Workers",
     "Suppliers",
