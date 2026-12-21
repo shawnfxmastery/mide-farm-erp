@@ -17,7 +17,7 @@ export default function InventoryOverview() {
   const [loading, setLoading] = useState(true);
 
   // Farm selling price per crate
-  const PRICE_PER_CRATE = 4000;
+  const PRICE_PER_CRATE = 5000;
 
   useEffect(() => {
     loadInventory();
@@ -93,7 +93,7 @@ export default function InventoryOverview() {
             </h3>
 
             <p className="mt-1 text-xs text-slate-400">
-              Based on ₦4,000 per crate
+              Based on ₦{PRICE_PER_CRATE.toLocaleString()} per crate
             </p>
           </div>
 

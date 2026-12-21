@@ -7,7 +7,7 @@ import FloatingFeedButton from "@/components/v2/feed/FloatingFeedButton";
 export default function FeedPage() {
   return (
     <>
-      <div className="mx-auto w-full max-w-xl space-y-5">
+      <div className="mx-auto w-full max-w-5xl space-y-6">
         <FeedHeader />
 
         <FeedOverviewCard />

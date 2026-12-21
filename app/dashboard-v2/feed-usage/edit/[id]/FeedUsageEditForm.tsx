@@ -117,6 +117,8 @@ return (
     <input
       type="number"
       value={bagsUsed}
+      min="0"
+      step="0.5"
       onChange={(e) => setBagsUsed(e.target.value)}
       placeholder="Bags Used"
       className="w-full rounded-xl border p-3"

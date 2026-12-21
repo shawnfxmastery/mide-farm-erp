@@ -7,9 +7,6 @@ type Props = {
   category: string;
   setCategory: (value: string) => void;
 
-  month: string;
-  setMonth: (value: string) => void;
-
   sort: string;
   setSort: (value: string) => void;
 };
@@ -19,26 +16,25 @@ export default function ExpenseFilters({
   setSearch,
   category,
   setCategory,
-  month,
-  setMonth,
   sort,
   setSort,
 }: Props) {
   return (
-    <div className="rounded-3xl bg-white p-5 shadow space-y-4">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="grid gap-3 md:grid-cols-3">
 
       <input
         type="text"
         placeholder="🔍 Search vendor, description or category..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full rounded-xl border p-3"
+        className="w-full rounded-xl border border-slate-200 p-3"
       />
 
       <select
         value={category}
         onChange={(e) => setCategory(e.target.value)}
-        className="w-full rounded-xl border p-3"
+        className="w-full rounded-xl border border-slate-200 p-3"
       >
         <option value="">All Categories</option>
 
@@ -59,23 +55,17 @@ export default function ExpenseFilters({
         <option value="Other">Other</option>
       </select>
 
-      <input
-        type="month"
-        value={month}
-        onChange={(e) => setMonth(e.target.value)}
-        className="w-full rounded-xl border p-3"
-      />
-
       <select
         value={sort}
         onChange={(e) => setSort(e.target.value)}
-        className="w-full rounded-xl border p-3"
+        className="w-full rounded-xl border border-slate-200 p-3"
       >
         <option value="newest">Newest First</option>
         <option value="oldest">Oldest First</option>
         <option value="highest">Highest Amount</option>
         <option value="lowest">Lowest Amount</option>
       </select>
+      </div>
 
     </div>
   );

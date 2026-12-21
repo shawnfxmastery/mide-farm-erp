@@ -1,10 +1,12 @@
-import PageHeader from "@/components/v2/ui/PageHeader";
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
+import { Egg } from "lucide-react";
 
 export default function ProductionHeader() {
   return (
-    <PageHeader
+    <FarmPageHeader
       title="Production"
-      subtitle="Monitor and manage daily egg production."
+      description="Monitor and manage daily egg production."
+      icon={<Egg size={22} />}
     />
   );
 }

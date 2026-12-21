@@ -150,6 +150,8 @@ export default function EditFeedForm({ id }: Props) {
           type="number"
           placeholder="Daily Usage"
           value={dailyUsage}
+          min="0"
+          step="0.5"
           onChange={(e) =>
             setDailyUsage(e.target.value)
           }

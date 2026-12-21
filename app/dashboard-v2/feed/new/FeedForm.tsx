@@ -207,6 +207,8 @@ export default function FeedForm() {
               type="number"
               placeholder="7"
               value={dailyUsage}
+              min="0"
+              step="0.5"
               onChange={(e) => setDailyUsage(e.target.value)}
               className="h-12 rounded-2xl"
             />

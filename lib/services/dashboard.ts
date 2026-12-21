@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { getTodayNigeria } from "@/lib/date";
 
-const CRATE_VALUE = 4000;
+const CRATE_VALUE = 5000;
 
 export async function getDashboardStats() {
   const today = getTodayNigeria();
@@ -61,7 +61,7 @@ export async function getDashboardStats() {
 
   const pieces = inventory.data?.pieces ?? 0;
 
-  const inventoryValue = crates * CRATE_VALUE;
+  const inventoryValue = (crates + pieces / 30) * CRATE_VALUE;
 
   const todayProduction =
     production.data?.reduce(

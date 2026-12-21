@@ -102,8 +102,10 @@ export default function FeedUsageForm() {
         <input
           type="number"
           value={bagsUsed}
+          min="0"
+          step="0.5"
           onChange={(e) => setBagsUsed(e.target.value)}
-          placeholder="8"
+          placeholder="e.g. 8.5"
           className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
         />
       </div>

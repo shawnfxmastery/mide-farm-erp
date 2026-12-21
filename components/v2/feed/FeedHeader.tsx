@@ -1,10 +1,6 @@
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
+import { Wheat } from "lucide-react";
+
 export default function FeedHeader() {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold">Feed Management</h1>
-      <p className="text-slate-500">
-        Manage feed purchases and inventory
-      </p>
-    </div>
-  );
+  return <FarmPageHeader title="Feed Management" description="Manage feed purchases, usage and inventory." icon={<Wheat size={22} />} />;
 }

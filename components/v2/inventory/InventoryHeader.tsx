@@ -1,25 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Boxes } from "lucide-react";
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
 
 export default function InventoryHeader() {
   return (
-    <div className="flex items-center justify-between">
-
-      <div>
-
-        <h1 className="text-4xl font-bold text-slate-900">
-          📦 Inventory
-        </h1>
-
-        <p className="mt-2 text-slate-500">
-          Monitor eggs, feed and farm stock in real time.
-        </p>
-
-      </div>
-
-      <div className="flex gap-3">
+    <FarmPageHeader title="Inventory" description="Monitor eggs, feed and farm stock in real time." icon={<Boxes size={22} />} actions={<>
         <Link
           href="/dashboard-v2/inventory/adjustment"
           className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3 font-semibold text-amber-800 transition hover:bg-amber-100"
@@ -35,8 +22,6 @@ export default function InventoryHeader() {
           <Plus size={18} />
           Record Production
         </Link>
-      </div>
-
-    </div>
+      </>} />
   );
 }

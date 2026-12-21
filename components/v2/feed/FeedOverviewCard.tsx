@@ -69,8 +69,12 @@ export default function FeedOverviewCard() {
       .select("bags_used, usage_date")
       .order("usage_date", { ascending: false });
 
-    if (error || usageError) {
-      console.error(error || usageError);
+    const { data: purchases, error: purchasesError } = await supabase
+      .from("feed_inventory")
+      .select("total_cost");
+
+    if (error || usageError || purchasesError) {
+      console.error(error || usageError || purchasesError);
       setLoading(false);
       return;
     }
@@ -82,8 +86,8 @@ export default function FeedOverviewCard() {
       ) ?? 0;
 
     const totalValue =
-      data?.reduce(
-        (sum, item) => sum + (item.total_cost ?? 0),
+      purchases?.reduce(
+        (sum, item) => sum + Number(item.total_cost ?? 0),
         0
       ) ?? 0;
 
@@ -174,7 +178,7 @@ export default function FeedOverviewCard() {
 
         <div className="rounded-2xl bg-purple-50 p-4">
           <p className="text-sm text-slate-500">
-            💰 Feed Value
+            💰 Total Feed Spending
           </p>
 
           <p className="mt-2 text-2xl font-bold">
@@ -182,7 +186,7 @@ export default function FeedOverviewCard() {
           </p>
 
           <p className="text-sm text-slate-500">
-            Total Cost
+            All recorded purchases
           </p>
         </div>
       </div>

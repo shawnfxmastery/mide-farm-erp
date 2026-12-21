@@ -6,6 +6,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import ExpenseFilters from "./ExpenseFilters";
+import type { ReportDateRange } from "@/lib/services/reports";
 
 type Expense = {
   id: number;
@@ -18,13 +19,14 @@ type Expense = {
   notes: string | null;
 };
 
-export default function ExpensesList() {
+type Props = { dateRange: ReportDateRange };
+
+export default function ExpensesList({ dateRange }: Props) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [monthFilter, setMonthFilter] = useState("");
   const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
@@ -78,7 +80,14 @@ export default function ExpensesList() {
       categoryFilter === "" ||
       expense.category === categoryFilter;
 
-    return matchesSearch && matchesCategory;
+    const matchesDate = expense.date >= dateRange.startDate && expense.date <= dateRange.endDate;
+
+    return matchesSearch && matchesCategory && matchesDate;
+  }).sort((first, second) => {
+    if (sortBy === "oldest") return first.date.localeCompare(second.date);
+    if (sortBy === "highest") return Number(second.amount) - Number(first.amount);
+    if (sortBy === "lowest") return Number(first.amount) - Number(second.amount);
+    return second.date.localeCompare(first.date);
   });
 
   if (loading) {
@@ -97,8 +106,6 @@ export default function ExpensesList() {
   setSearch={setSearch}
   category={categoryFilter}
   setCategory={setCategoryFilter}
-  month={monthFilter}
-  setMonth={setMonthFilter}
   sort={sortBy}
   setSort={setSortBy}
 />

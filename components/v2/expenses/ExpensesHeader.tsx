@@ -1,13 +1,6 @@
-export default function ExpensesHeader() {
-  return (
-    <div className="space-y-1">
-      <h1 className="text-3xl font-bold text-slate-900">
-        Expenses
-      </h1>
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
+import { Wallet } from "lucide-react";
 
-      <p className="text-slate-500">
-        Track farm expenses and monitor spending.
-      </p>
-    </div>
-  );
+export default function ExpensesHeader() {
+  return <FarmPageHeader title="Expenses" description="Track farm expenses and monitor spending." icon={<Wallet size={22} />} />;
 }

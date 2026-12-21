@@ -1,10 +1,12 @@
-import PageHeader from "@/components/v2/ui/PageHeader";
+import FarmPageHeader from "@/components/v2/ui/FarmPageHeader";
+import { ShoppingBasket } from "lucide-react";
 
 export default function SalesHeader() {
   return (
-    <PageHeader
+    <FarmPageHeader
       title="Egg Sales"
-      subtitle="Manage egg sales, customer payments and revenue."
+      description="Manage egg sales, customer payments and revenue."
+      icon={<ShoppingBasket size={22} />}
     />
   );
 }
