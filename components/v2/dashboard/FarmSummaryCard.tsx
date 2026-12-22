@@ -7,6 +7,8 @@ import {
   Skull,
   Wheat,
   Wallet,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 import { getDashboardStats } from "@/lib/services/dashboard";
@@ -23,6 +25,7 @@ type DashboardStats = {
 };
 
 export default function FarmSummaryCard() {
+  const [revenueHidden, setRevenueHidden] = useState(false);
   const [stats, setStats] = useState<DashboardStats>({
     birdsAlive: 0,
     eggsToday: {
@@ -133,12 +136,13 @@ export default function FarmSummaryCard() {
 
               </div>
 
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                {item.label}
-              </p>
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{item.label}</p>
+                {item.label === "Revenue" && <button type="button" onClick={() => setRevenueHidden((hidden) => !hidden)} aria-label={revenueHidden ? "Show revenue" : "Hide revenue"} aria-pressed={revenueHidden} title={revenueHidden ? "Show revenue" : "Hide revenue"} className="rounded-md p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">{revenueHidden ? <EyeOff size={18} /> : <Eye size={18} />}</button>}
+              </div>
 
               <h3 className="mt-2 text-2xl font-bold text-slate-900 break-words">
-                {item.value}
+                {item.label === "Revenue" && revenueHidden ? <span aria-label="Revenue hidden">₦••••••</span> : item.value}
               </h3>
 
             </div>
