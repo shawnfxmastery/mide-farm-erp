@@ -4,6 +4,7 @@ import { buildFarmAlertEmail } from "../lib/farmAlertEmail.ts";
 
 test("every alert type has a styled message, text fallback and correct destination", () => {
   const cases = {
+    design_preview: "/dashboard-v2",
     egg_production: "/dashboard-v2/production",
     egg_sales: "/dashboard-v2/sales",
     feed_usage: "/dashboard-v2/feed",
@@ -20,6 +21,13 @@ test("every alert type has a styled message, text fallback and correct destinati
     assert.ok(email.text.includes(`https://www.midesfarm.com${path}`), event_type);
     assert.ok(email.subject.startsWith("Mide Farm:"), event_type);
   }
+});
+
+test("design preview is clearly identified as a test in both versions", () => {
+  const email = buildFarmAlertEmail({ event_type: "design_preview", payload: { bags_used: 8.5 } });
+  assert.match(email.subject, /Test email/);
+  assert.match(email.html, /No farm record was created/);
+  assert.match(email.text, /No farm record was created/);
 });
 
 test("record values are escaped in HTML and remain readable in plain text", () => {
