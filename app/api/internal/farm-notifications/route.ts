@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
+import { buildFarmAlertEmail } from "@/lib/farmAlertEmail";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -19,23 +20,6 @@ function authorised(header: string | null, secret: string): boolean {
   const supplied = Buffer.from(match[2], "hex");
   const expected = createHmac("sha256", secret).update(`mide-farm-alerts:${match[1]}`).digest();
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
-}
-
-function content(item: Notification) {
-  const p = item.payload;
-  const val = (key: string) => p[key] == null || p[key] === "" ? "Not provided" : String(p[key]);
-  const types: Record<string, { title: string; fields: [string, string][] }> = {
-    egg_production: { title: "Production recorded", fields: [["Date", "date"], ["Birds alive", "birds"], ["Crates", "crates"], ["Pieces", "pieces"], ["Broken eggs", "broken_eggs"], ["Mortality", "mortality"]] },
-    egg_sales: { title: "Egg sale recorded", fields: [["Date", "date"], ["Customer", "customer"], ["Crates", "crates"], ["Total (₦)", "total_amount"], ["Paid (₦)", "amount_paid"], ["Balance (₦)", "balance"]] },
-    feed_usage: { title: "Feed usage recorded", fields: [["Date", "usage_date"], ["Feed type", "feed_type"], ["Bags used", "bags_used"], ["Birds fed", "birds_fed"]] },
-    feed_inventory: { title: "Feed purchase recorded", fields: [["Date", "purchase_date"], ["Feed type", "feed_type"], ["Bags purchased", "bags_purchased"], ["Supplier", "supplier"], ["Total cost (₦)", "total_cost"]] },
-    expenses: { title: "Expense recorded", fields: [["Date", "date"], ["Category", "category"], ["Description", "description"], ["Amount (₦)", "amount"], ["Vendor", "vendor"]] },
-    medication_records: { title: "Medication recorded", fields: [["Date", "date"], ["Medication", "medication_name"], ["Purpose", "purpose"], ["Dosage", "dosage"]] },
-    medication_due: { title: "Medication reminder", fields: [["Date", "date"], ["Time (Nigeria)", "time"], ["Medication", "medication_name"], ["Purpose", "purpose"], ["Dosage", "dosage"], ["Notes", "notes"]] },
-    low_feed: { title: "Low feed stock", fields: [["Bags remaining", "bags"], ["Alert threshold", "threshold"]] },
-  };
-  const template = types[item.event_type] ?? { title: "Farm notification", fields: [] };
-  return { subject: `Mide Farm: ${template.title}`, text: `${template.title}\n\n${template.fields.map(([label, key]) => `${label}: ${val(key)}`).join("\n")}\n\nOpen Mide Farm ERP to view the record.` };
 }
 
 export async function POST(request: Request) {
@@ -67,8 +51,8 @@ export async function POST(request: Request) {
           continue;
         }
       }
-      const message = content(item);
-      await transport.sendMail({ from: { name: "Mide Farm Alerts", address: smtpUser }, to: recipient, subject: message.subject, text: message.text, messageId: `<farm-alert-${item.id}@midesfarm.com>` });
+      const message = buildFarmAlertEmail(item);
+      await transport.sendMail({ from: { name: "Mide Farm Alerts", address: smtpUser }, to: recipient, subject: message.subject, text: message.text, html: message.html, messageId: `<farm-alert-${item.id}@midesfarm.com>` });
       const result = await db.from("farm_notification_outbox").update({ status: "sent", sent_at: new Date().toISOString(), last_error: null }).eq("id", item.id).eq("status", "sending").eq("claimed_at", item.claimed_at);
       if (result.error) { console.error("Notification status update failed:", result.error.code); failed++; } else accepted++;
     } catch (error) {

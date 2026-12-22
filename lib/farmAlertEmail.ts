@@ -1,0 +1,46 @@
+type Alert = { event_type: string; payload: Record<string, unknown> };
+type Field = { label: string; key: string; format?: "money" | "date" | "number" | "time" };
+type Template = { title: string; description: string; category: string; path: string; fields: Field[]; urgent?: boolean };
+
+const templates: Record<string, Template> = {
+  egg_production: { title: "Production recorded", description: "A new egg production record has been added.", category: "PRODUCTION UPDATE", path: "/dashboard-v2/production", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Birds alive", key: "birds", format: "number" }, { label: "Crates", key: "crates", format: "number" }, { label: "Pieces", key: "pieces", format: "number" }, { label: "Broken eggs", key: "broken_eggs", format: "number" }, { label: "Mortality", key: "mortality", format: "number" }] },
+  egg_sales: { title: "Egg sale recorded", description: "A new egg sale has been recorded on the farm.", category: "SALES UPDATE", path: "/dashboard-v2/sales", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Customer", key: "customer" }, { label: "Crates", key: "crates", format: "number" }, { label: "Total", key: "total_amount", format: "money" }, { label: "Paid", key: "amount_paid", format: "money" }, { label: "Balance", key: "balance", format: "money" }] },
+  feed_usage: { title: "Feed usage recorded", description: "A feed usage record has been added.", category: "FEED UPDATE", path: "/dashboard-v2/feed", fields: [{ label: "Date", key: "usage_date", format: "date" }, { label: "Feed type", key: "feed_type" }, { label: "Bags used", key: "bags_used", format: "number" }, { label: "Birds fed", key: "birds_fed", format: "number" }] },
+  feed_inventory: { title: "Feed purchase recorded", description: "A feed purchase has been added to your records.", category: "FEED UPDATE", path: "/dashboard-v2/feed", fields: [{ label: "Date", key: "purchase_date", format: "date" }, { label: "Feed type", key: "feed_type" }, { label: "Bags purchased", key: "bags_purchased", format: "number" }, { label: "Supplier", key: "supplier" }, { label: "Total cost", key: "total_cost", format: "money" }] },
+  expenses: { title: "Expense recorded", description: "A new farm expense has been recorded.", category: "EXPENSE UPDATE", path: "/dashboard-v2/expenses", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Category", key: "category" }, { label: "Description", key: "description" }, { label: "Amount", key: "amount", format: "money" }, { label: "Vendor", key: "vendor" }] },
+  medication_records: { title: "Medication recorded", description: "A treatment has been added to the medication history.", category: "MEDICATION UPDATE", path: "/dashboard-v2/medication", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Medication", key: "medication_name" }, { label: "Purpose", key: "purpose" }, { label: "Dosage", key: "dosage" }] },
+  medication_due: { title: "Medication reminder", description: "A scheduled treatment is due. Check the timetable for details.", category: "TREATMENT REMINDER", path: "/dashboard-v2/medication", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Time (Nigeria)", key: "time", format: "time" }, { label: "Medication", key: "medication_name" }, { label: "Purpose", key: "purpose" }, { label: "Dosage", key: "dosage" }, { label: "Notes", key: "notes" }] },
+  low_feed: { title: "Feed stock is low", description: "Feed stock is at or below your alert level. Check your stock and plan your next purchase.", category: "LOW STOCK ALERT", path: "/dashboard-v2/feed", urgent: true, fields: [{ label: "Bags remaining", key: "bags", format: "number" }, { label: "Alert threshold", key: "threshold", format: "number" }] },
+};
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function formatValue(value: unknown, format?: Field["format"]): string {
+  if (value === null || value === undefined || value === "") return "Not provided";
+  const raw = String(value);
+  if ((format === "money" || format === "number") && Number.isFinite(Number(value))) {
+    const number = Number(value).toLocaleString("en-NG", { maximumFractionDigits: 2 });
+    return format === "money" ? `₦${number}` : number;
+  }
+  if (format === "date" && /^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const date = new Date(`${raw}T00:00:00Z`);
+    if (!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === raw) return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  }
+  if (format === "time" && /^\d{2}:\d{2}/.test(raw)) return raw.slice(0, 5);
+  return raw;
+}
+
+export function buildFarmAlertEmail(item: Alert) {
+  const template = templates[item.event_type] ?? { title: "Farm notification", description: "There is a new update in Mide Farm ERP.", category: "FARM UPDATE", path: "/dashboard-v2", fields: [] };
+  const rows = template.fields.map((field) => ({ label: field.label, value: formatValue(item.payload[field.key], field.format) }));
+  const url = `https://www.midesfarm.com${template.path}`;
+  const subject = `Mide Farm: ${template.title}`;
+  const text = `${template.title}\n\n${template.description}\n\n${rows.map(({ label, value }) => `${label}: ${value}`).join("\n")}\n\nOpen Mide Farm ERP: ${url}`;
+  const rowsHtml = rows.map(({ label, value }) => `<tr><td style="padding:13px 0;border-bottom:1px solid #edf1ec;color:#64748b;font-size:14px;line-height:20px;vertical-align:top;">${escapeHtml(label)}</td><td align="right" style="padding:13px 0 13px 16px;border-bottom:1px solid #edf1ec;color:#12271f;font-size:14px;font-weight:600;line-height:20px;vertical-align:top;word-break:break-word;">${escapeHtml(value)}</td></tr>`).join("");
+  const accent = template.urgent ? "#b45309" : "#047857";
+  const accentBackground = template.urgent ? "#fff7e6" : "#eaf7ef";
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background:#f2f6f1;font-family:Arial,Helvetica,sans-serif;color:#12271f;"><div style="display:none;font-size:1px;line-height:1px;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(template.description)}</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f2f6f1;"><tr><td align="center" style="padding:28px 12px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #dce8dd;border-radius:20px;overflow:hidden;"><tr><td style="background:#103f2d;padding:22px 28px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td width="72" valign="middle"><img src="https://www.midesfarm.com/email-logo.png" alt="Mide's Farm &amp; Poultry" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:contain;border:0;"></td><td valign="middle" style="padding-left:10px;color:#ffffff;"><div style="font-size:18px;font-weight:700;line-height:24px;">Mide's Farm &amp; Poultry</div><div style="padding-top:3px;font-size:12px;line-height:18px;color:#c8e5d0;">Farm management alerts</div></td></tr></table></td></tr><tr><td style="padding:32px 28px 10px;"><span style="display:inline-block;padding:7px 10px;border-radius:8px;background:${accentBackground};color:${accent};font-size:11px;font-weight:700;letter-spacing:1px;">${escapeHtml(template.category)}</span><h1 style="margin:18px 0 8px;font-size:27px;line-height:34px;color:#10291f;">${escapeHtml(template.title)}</h1><p style="margin:0;color:#64748b;font-size:15px;line-height:24px;">${escapeHtml(template.description)}</p></td></tr><tr><td style="padding:20px 28px 8px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e2eae1;border-radius:14px;"><tr><td style="padding:18px 20px;"><div style="color:#476554;font-size:11px;letter-spacing:1px;font-weight:700;">DETAILS</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:6px;">${rowsHtml}</table></td></tr></table></td></tr><tr><td style="padding:22px 28px 32px;"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td align="center" bgcolor="#087844" style="border-radius:10px;"><a href="${url}" style="display:inline-block;padding:14px 20px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;">Open Mide Farm ERP &rarr;</a></td></tr></table><p style="margin:16px 0 0;color:#94a3b8;font-size:12px;line-height:19px;">Sign in to review the details securely.</p></td></tr><tr><td style="background:#f8faf7;border-top:1px solid #e7eee7;padding:20px 28px;color:#64748b;font-size:12px;line-height:19px;">You received this email because farm alerts are enabled for Mide Farm ERP.<br>Times in medication reminders are shown in Nigeria time.</td></tr></table><p style="margin:16px 0 0;color:#809388;font-size:12px;">Mide's Farm &amp; Poultry</p></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
