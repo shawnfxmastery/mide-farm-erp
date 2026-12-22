@@ -8,6 +8,9 @@ import {
   LogOut,
   ChevronRight,
   ShieldCheck,
+  Egg,
+  Wheat,
+  Syringe,
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -41,7 +44,12 @@ export default function SideDrawer({
     ].includes(item.name)
   );
 
-  const isSupervisorPage = pathname === "/dashboard-v2/supervisor";
+  const isSupervisorPage = pathname === "/dashboard-v2/supervisor" || pathname.startsWith("/dashboard-v2/supervisor/");
+  const supervisorNavigation: typeof navigation = [
+    { name: "Production", href: "/dashboard-v2/supervisor/production", icon: Egg, roles: ["supervisor"] },
+    { name: "Feed", href: "/dashboard-v2/supervisor/feed", icon: Wheat, roles: ["supervisor"] },
+    { name: "Medication", href: "/dashboard-v2/supervisor/medication", icon: Syringe, roles: ["supervisor"] },
+  ];
 
   const management = navigation.filter((item) =>
   [
@@ -216,10 +224,10 @@ export default function SideDrawer({
       <nav className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Farm workspace</p>
-          <p className="mt-1 text-sm leading-5 text-slate-600">Production, sales, invoices, inventory and finance in one secure place.</p>
+          <p className="mt-1 text-sm leading-5 text-slate-600">{isSupervisorPage ? "Record production, feed usage and medication." : "Production, sales, invoices, inventory and finance in one secure place."}</p>
         </div>
 
-        {isSupervisorPage ? <p className="px-3 text-sm text-slate-600">Use the supervisor page to record production, feed usage and medication.</p> : <>
+        {isSupervisorPage ? renderSection("Supervisor", supervisorNavigation) : <>
         {renderSection("Operations", operations)}
 
         {renderSection("Management", management)}

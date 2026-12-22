@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { isSupervisorRoute } from "@/lib/supervisorRoutes";
 
 export default function AuthGuard({
   children,
@@ -26,7 +27,7 @@ export default function AuthGuard({
 
       const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", user.id).single();
       if (error || !profile) { await supabase.auth.signOut(); router.replace("/login"); return; }
-      if (profile.role === "supervisor" && pathname !== "/dashboard-v2/supervisor") {
+      if (profile.role === "supervisor" && !isSupervisorRoute(pathname)) {
         router.replace("/dashboard-v2/supervisor");
         return;
       }
