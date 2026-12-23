@@ -16,12 +16,19 @@ import {
   DollarSign,
   Wheat,
   LogOut,
+  BellRing,
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
 import SectionCard from "@/components/v2/ui/SectionCard";
 
 const menuItems = [
+  {
+    title: "Phone Alerts",
+    description: "Enable farm notifications on this phone.",
+    href: "/dashboard-v2/settings/phone-alerts",
+    icon: BellRing,
+  },
   {
     title: "Profile",
     description: "Manage your account information.",
