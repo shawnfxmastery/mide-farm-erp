@@ -11,6 +11,10 @@ test("push delivery handles accepted, expired and retryable outcomes independent
   assert.equal(payload, JSON.stringify({ type: "farm_update" }));
   await sendFarmPush(subscription, config, async (_subscription, body) => { payload = body; }, "low_feed");
   assert.equal(payload, JSON.stringify({ type: "low_feed" }));
+  for (const type of ["brooder_records", "brooder_movements", "brooder_record_voided"]) {
+    await sendFarmPush(subscription, config, async (_subscription, body) => { payload = body; }, type);
+    assert.equal(payload, JSON.stringify({ type }));
+  }
   assert.equal(await sendFarmPush(subscription, config, async () => { throw { statusCode: 410 }; }), "expired");
   assert.equal(await sendFarmPush(subscription, config, async () => { throw { statusCode: 503 }; }), "retry");
   assert.equal(await sendFarmPush({ ...subscription, endpoint: "https://example.com" }, config, async () => { throw new Error("must not send"); }), "invalid");

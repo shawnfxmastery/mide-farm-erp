@@ -11,6 +11,7 @@ import {
   Egg,
   Wheat,
   Syringe,
+  Bird,
 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -40,6 +41,7 @@ export default function SideDrawer({
       "Sales",
       "Feed",
       "Medication",
+      "Brooder",
       "Inventory",
     ].includes(item.name)
   );
@@ -49,6 +51,7 @@ export default function SideDrawer({
     { name: "Production", href: "/dashboard-v2/supervisor/production", icon: Egg, roles: ["supervisor"] },
     { name: "Feed", href: "/dashboard-v2/supervisor/feed", icon: Wheat, roles: ["supervisor"] },
     { name: "Medication", href: "/dashboard-v2/supervisor/medication", icon: Syringe, roles: ["supervisor"] },
+    { name: "Brooder", href: "/dashboard-v2/supervisor/brooder", icon: Bird, roles: ["supervisor"] },
   ];
 
   const management = navigation.filter((item) =>

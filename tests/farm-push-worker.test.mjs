@@ -23,9 +23,13 @@ test("push notification is generic and opens only the farm dashboard", async () 
   await pending;
   assert.equal(shown[1][0], "Feed stock is low");
   assert.equal(JSON.stringify(shown).includes("private"), false);
+  handlers.push({ data: { json: () => ({ type: "brooder_records", batch: "private" }) }, waitUntil: (promise) => { pending = promise; } });
+  await pending;
+  assert.equal(shown[2][0], "Brooder update recorded");
+  assert.equal(JSON.stringify(shown).includes("private"), false);
   handlers.push({ data: { json: () => ({ type: "__proto__" }) }, waitUntil: (promise) => { pending = promise; } });
   await pending;
-  assert.equal(shown[2][0], "Mide Farm alert");
+  assert.equal(shown[3][0], "Mide Farm alert");
   let closed = false;
   handlers.notificationclick({ notification: { close: () => { closed = true; } }, waitUntil: (promise) => { pending = promise; } });
   await pending;

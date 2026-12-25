@@ -1,5 +1,5 @@
 type Alert = { event_type: string; payload: Record<string, unknown> };
-type Field = { label: string; key: string; format?: "money" | "date" | "number" | "time" };
+type Field = { label: string; key: string; format?: "money" | "date" | "number" | "time" | "movement" };
 type Template = { title: string; description: string; category: string; path: string; fields: Field[]; urgent?: boolean };
 
 const templates: Record<string, Template> = {
@@ -10,6 +10,9 @@ const templates: Record<string, Template> = {
   feed_inventory: { title: "Feed purchase recorded", description: "A feed purchase has been added to your records.", category: "FEED UPDATE", path: "/dashboard-v2/feed", fields: [{ label: "Date", key: "purchase_date", format: "date" }, { label: "Feed type", key: "feed_type" }, { label: "Bags purchased", key: "bags_purchased", format: "number" }, { label: "Supplier", key: "supplier" }, { label: "Total cost", key: "total_cost", format: "money" }] },
   expenses: { title: "Expense recorded", description: "A new farm expense has been recorded.", category: "EXPENSE UPDATE", path: "/dashboard-v2/expenses", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Category", key: "category" }, { label: "Description", key: "description" }, { label: "Amount", key: "amount", format: "money" }, { label: "Vendor", key: "vendor" }] },
   medication_records: { title: "Medication recorded", description: "A treatment has been added to the medication history.", category: "MEDICATION UPDATE", path: "/dashboard-v2/medication", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Medication", key: "medication_name" }, { label: "Purpose", key: "purpose" }, { label: "Dosage", key: "dosage" }] },
+  brooder_records: { title: "Brooder update recorded", description: "A new update was added for the brooder batch.", category: "BROODER UPDATE", path: "/dashboard-v2/brooder", fields: [{ label: "Batch", key: "batch_name" }, { label: "Date", key: "record_date", format: "date" }, { label: "Mortality", key: "mortality", format: "number" }, { label: "Feed type", key: "feed_type" }, { label: "Bags used", key: "feed_bags", format: "number" }, { label: "Medication", key: "medication" }, { label: "Medication details", key: "medication_details" }, { label: "Notes", key: "notes" }] },
+  brooder_movements: { title: "Brooder movement recorded", description: "A bird movement or count correction was recorded for the brooder.", category: "BROODER UPDATE", path: "/dashboard-v2/brooder", fields: [{ label: "Batch", key: "batch_name" }, { label: "Date", key: "movement_date", format: "date" }, { label: "Movement", key: "kind", format: "movement" }, { label: "Birds", key: "quantity", format: "number" }, { label: "Notes", key: "note" }] },
+  brooder_record_voided: { title: "Brooder entry voided", description: "An incorrect brooder entry was voided and retained in the history.", category: "BROODER CORRECTION", path: "/dashboard-v2/brooder", fields: [{ label: "Batch", key: "batch_name" }, { label: "Original date", key: "record_date", format: "date" }, { label: "Mortality restored", key: "mortality", format: "number" }, { label: "Reason", key: "void_reason" }] },
   medication_due: { title: "Medication reminder", description: "A scheduled treatment is due. Check the timetable for details.", category: "TREATMENT REMINDER", path: "/dashboard-v2/medication", fields: [{ label: "Date", key: "date", format: "date" }, { label: "Time (Nigeria)", key: "time", format: "time" }, { label: "Medication", key: "medication_name" }, { label: "Purpose", key: "purpose" }, { label: "Dosage", key: "dosage" }, { label: "Notes", key: "notes" }] },
   low_feed: { title: "Feed stock is low", description: "Feed stock is at or below your alert level. Check your stock and plan your next purchase.", category: "LOW STOCK ALERT", path: "/dashboard-v2/feed", urgent: true, fields: [{ label: "Bags remaining", key: "bags", format: "number" }, { label: "Alert threshold", key: "threshold", format: "number" }] },
 };
@@ -21,6 +24,7 @@ function escapeHtml(value: string): string {
 function formatValue(value: unknown, format?: Field["format"]): string {
   if (value === null || value === undefined || value === "") return "Not provided";
   const raw = String(value);
+  if (format === "movement") return new Map([["sale", "Birds sold"], ["transfer", "Birds moved out"], ["correction_add", "Correction: add birds"], ["correction_remove", "Correction: remove birds"]]).get(raw) ?? raw;
   if ((format === "money" || format === "number") && Number.isFinite(Number(value))) {
     const number = Number(value).toLocaleString("en-NG", { maximumFractionDigits: 2 });
     return format === "money" ? `₦${number}` : number;

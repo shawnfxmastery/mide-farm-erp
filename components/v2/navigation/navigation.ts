@@ -12,6 +12,7 @@ import {
   Syringe,
   Settings,
   Building2,
+  Bird,
 } from "lucide-react";
 
 export type UserRole =
@@ -27,6 +28,7 @@ export type NavigationItem = {
 };
 
 export const navigation: NavigationItem[] = [
+  { name: "Brooder", href: "/dashboard-v2/brooder", icon: Bird, roles: ["admin"] },
   {
     name: "Dashboard",
     href: "/dashboard-v2",

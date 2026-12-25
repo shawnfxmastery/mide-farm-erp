@@ -4,7 +4,7 @@ import { validateFarmPushSubscription } from "./pushSubscription.ts";
 type PushConfig = { subject: string; publicKey: string; privateKey: string };
 type PushResult = "accepted" | "expired" | "retry" | "invalid";
 type Sender = typeof webpush.sendNotification;
-const alertTypes = new Set(["egg_production", "egg_sales", "feed_inventory", "feed_usage", "expenses", "medication_records", "medication_due", "low_feed", "push_test"]);
+const alertTypes = new Set(["egg_production", "egg_sales", "feed_inventory", "feed_usage", "expenses", "medication_records", "medication_due", "low_feed", "brooder_records", "brooder_movements", "brooder_record_voided", "push_test"]);
 
 /** Send a generic wake-up only. Detailed farm data stays behind the login. */
 export async function sendFarmPush(input: unknown, config: PushConfig, send: Sender = webpush.sendNotification, eventType = ""): Promise<PushResult> {
