@@ -13,3 +13,13 @@ test("rejects invalid, empty and impossible records", () => {
     assert.ok(validateBrooderRecord({ ...base, ...change }, "2027-02-28", 10500));
   }
 });
+
+test("tracks culls, optional temperatures, water and mixed bag sizes without assumptions", () => {
+  const validate = (change) => validateBrooderRecord({ ...base, ...change }, "2027-02-28", 20);
+  assert.equal(validate({ mortality: 1, culls: 2, temperatureAmC: 30.5, waterLitres: 0 }), null);
+  assert.equal(validate({ feedType: "Starter", feedBags: 2, feedBagWeightKg: 25 }), null);
+  assert.equal(validate({ feedType: "Starter", feedBags: 1, feedBagWeightKg: 50 }), null);
+  assert.ok(validate({ mortality: 19, culls: 2 }));
+  assert.ok(validate({ feedBagWeightKg: 25 }));
+  assert.ok(validate({ waterLitres: -1 }));
+});

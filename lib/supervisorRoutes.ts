@@ -5,6 +5,7 @@ export const SUPERVISOR_ROUTES = [
   "/dashboard-v2/supervisor/medication",
   "/dashboard-v2/supervisor/brooder",
   "/dashboard-v2/supervisor/brooder/daily",
+  "/dashboard-v2/supervisor/brooder/weekly",
   "/dashboard-v2/supervisor/brooder/history",
 ] as const;
 
