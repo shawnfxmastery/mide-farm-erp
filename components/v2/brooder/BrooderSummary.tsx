@@ -6,7 +6,7 @@ import { getTodayNigeria } from "@/lib/date";
 import { supabase } from "@/lib/supabase";
 
 type Day = { day: string; opening: number; deaths: number; culls: number; movements: number; closing: number; feed_kg: number; feed_unknown: number };
-type Weighing = { id: number; weighing_date: string; sample_size: number; average_weight_g: number; target_weight_g: number | null; notes: string | null };
+type Weighing = { id: number; weighing_date: string; sample_size: number; average_weight_g: number; target_weight_g: number | null; notes: string | null; voided_at: string | null; void_reason: string | null };
 const control = "mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900";
 const dateAt = (date: string) => Date.parse(`${date}T00:00:00Z`);
 const addDays = (date: string, days: number) => new Date(dateAt(date) + days * 86400000).toISOString().slice(0, 10);
@@ -32,7 +32,7 @@ export default function BrooderSummary({ batchId, arrival, supervisor, mode }: {
   }, [batchId, start, end, inRange]);
   const loadWeighings = useCallback(async () => {
     if (mode !== "weekly" || !inRange) return;
-    const result = await supabase.from("brooder_weighings").select("id,weighing_date,sample_size,average_weight_g,target_weight_g,notes").eq("batch_id", batchId).gte("weighing_date", start).lte("weighing_date", end).order("weighing_date", { ascending: false }).order("id", { ascending: false }).limit(100);
+    const result = await supabase.from("brooder_weighings").select("id,weighing_date,sample_size,average_weight_g,target_weight_g,notes,voided_at,void_reason").eq("batch_id", batchId).gte("weighing_date", start).lte("weighing_date", end).order("weighing_date", { ascending: false }).order("id", { ascending: false }).limit(100);
     if (result.error) { setError(result.error.message); return; }
     setWeighings((result.data ?? []) as Weighing[]);
   }, [batchId, mode, inRange, start, end]);
@@ -50,6 +50,17 @@ export default function BrooderSummary({ batchId, arrival, supervisor, mode }: {
     setSaving(false);
     if (result.error) { toast.error(result.error.message); return; }
     form.reset(); setDate(weighingDate); toast.success("Weighing saved."); await loadWeighings();
+  }
+  async function voidWeighing(row: Weighing) {
+    if (supervisor || saving || row.voided_at) return;
+    const reason = window.prompt("Why is this weighing incorrect? It will remain in the history marked as voided. Then you can record the correct weighing.");
+    if (reason === null) return;
+    if (!reason.trim() || reason.trim().length > 2000) { toast.error("Enter a reason of up to 2,000 characters."); return; }
+    setSaving(true);
+    const result = await supabase.from("brooder_weighings").update({ void_reason: reason.trim() }).eq("id", row.id).is("voided_at", null).select("id").single();
+    setSaving(false);
+    if (result.error) { toast.error(result.error.message); return; }
+    toast.success("Weighing voided. You can now record the correct weighing."); await loadWeighings();
   }
   const invalid = days.some((d) => Number(d.opening) < 0 || Number(d.closing) < 0);
   const deaths = days.reduce((sum, d) => sum + Number(d.deaths), 0);
@@ -77,7 +88,7 @@ export default function BrooderSummary({ batchId, arrival, supervisor, mode }: {
       <Field label="Target weight (g, optional)"><input name="target_weight_g" type="number" min="0.01" step="0.01" className={control} /></Field>
       <Field label="Notes (optional)"><textarea name="notes" maxLength={2000} rows={2} className={control} /></Field></div>
       <button disabled={saving} className="mt-4 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : "Save weighing"}</button></form>
-      <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-bold">{supervisor ? "My weighings this week" : "Weighings this week"}</h2><p className="mt-1 text-sm text-slate-500">Targets remain blank unless entered. {supervisor ? "Ask the owner to correct an incorrect weighing." : "Weighing corrections are not yet available."}</p>{sampleRows.length === 0 ? <p className="mt-4 text-sm text-slate-500">No weighings recorded for this week.</p> : <div className="mt-4 space-y-3">{sampleRows.map((row) => <article key={row.id} className="rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">{row.weighing_date}</p><p>Sample: {fmt(row.sample_size)} birds · Average: {fmt(row.average_weight_g)} g</p><p>Target: {row.target_weight_g === null ? "Not provided" : `${fmt(row.target_weight_g)} g`}</p>{row.notes && <p>{row.notes}</p>}</article>)}</div>}</section></>}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-bold">{supervisor ? "My weighings this week" : "Weighings this week"}</h2><p className="mt-1 text-sm text-slate-500">Targets remain blank unless entered. {supervisor ? "Ask the owner to correct an incorrect weighing." : "To correct a weighing, void the incorrect entry and record the correct details above."}</p>{sampleRows.length === 0 ? <p className="mt-4 text-sm text-slate-500">No weighings recorded for this week.</p> : <div className="mt-4 space-y-3">{sampleRows.map((row) => <article key={row.id} className="rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">{row.weighing_date} {row.voided_at && <span className="text-red-700">· Voided</span>}</p><p>Sample: {fmt(row.sample_size)} birds · Average: {fmt(row.average_weight_g)} g</p><p>Target: {row.target_weight_g === null ? "Not provided" : `${fmt(row.target_weight_g)} g`}</p>{row.notes && <p>{row.notes}</p>}{row.voided_at && <p className="mt-2 text-red-700">Reason: {row.void_reason}</p>}{!supervisor && !row.voided_at && <button type="button" disabled={saving} onClick={() => void voidWeighing(row)} className="mt-3 font-semibold text-red-700 underline disabled:opacity-60">Void incorrect weighing</button>}</article>)}</div>}</section></>}
   </div>;
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block text-sm font-semibold text-slate-700">{label}{children}</label>; }
