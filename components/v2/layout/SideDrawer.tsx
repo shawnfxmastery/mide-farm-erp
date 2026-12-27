@@ -53,14 +53,6 @@ export default function SideDrawer({
     { name: "Medication", href: "/dashboard-v2/supervisor/medication", icon: Syringe, roles: ["supervisor"] },
     { name: "Brooder", href: "/dashboard-v2/supervisor/brooder", icon: Bird, roles: ["supervisor"] },
   ];
-  const brooderBase = isSupervisorPage ? "/dashboard-v2/supervisor/brooder" : "/dashboard-v2/brooder";
-  const isBrooderPage = pathname === brooderBase || pathname.startsWith(`${brooderBase}/`);
-  const brooderNavigation: typeof navigation = [
-    { name: "Brooder overview", href: brooderBase, icon: Bird, roles: ["admin", "supervisor"] },
-    { name: "Daily update", href: `${brooderBase}/daily`, icon: Wheat, roles: ["admin", "supervisor"] },
-    { name: "Brooder history", href: `${brooderBase}/history`, icon: Egg, roles: ["admin", "supervisor"] },
-    ...(!isSupervisorPage ? [{ name: "Bird movements", href: `${brooderBase}/movements`, icon: Bird, roles: ["admin" as const] }] : []),
-  ];
 
   const management = navigation.filter((item) =>
   [
@@ -97,7 +89,7 @@ export default function SideDrawer({
         const Icon = item.icon;
 
         const active =
-          item.href === "/dashboard-v2" || item.name === "Brooder overview"
+          item.href === "/dashboard-v2"
             ? pathname === item.href
             : pathname === item.href ||
               pathname.startsWith(item.href + "/");
@@ -245,7 +237,6 @@ export default function SideDrawer({
 
         {renderSection("System", system)}
         </>}
-        {isBrooderPage && renderSection("Brooder", brooderNavigation)}
 
       </nav>
 
